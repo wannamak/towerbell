@@ -24,8 +24,7 @@
   xhr.onreadystatechange = function() {
     if (xhr.readyState === 4) {
       if (xhr.status === 200) {
-        const response = xhr.responseText ? JSON.parse(xhr.responseText) : null;
-        callback(null, response);
+        callback(null, getResponse(xhr));
       } else {
         const response = xhr.responseText ? JSON.parse(xhr.responseText) : xhr.status;
         callback(response, null);
@@ -34,4 +33,15 @@
   };
 
   xhr.send(data ? JSON.stringify(data) : null);
+}
+
+function getResponse(xhr) {
+  if (!xhr.responseText) {
+    return null;
+  }
+  if (xhr.getResponseHeader("content-type") === "application/json") {
+    return JSON.parse(xhr.responseText);
+  } else {
+    return xhr.responseText;
+  }
 }

@@ -91,6 +91,7 @@ public class ApiServlet extends HttpServlet {
 
   @Override
   public void init() {
+    tempRenderDirectory.mkdirs();
     tempRenderDirectory.deleteOnExit();
   }
 
@@ -104,7 +105,7 @@ public class ApiServlet extends HttpServlet {
         handleScheduleAddOrUpdate(req, res, true);
       } else if (req.getPathInfo().equals("/schedule/update")) {
         handleScheduleAddOrUpdate(req, res, false);
-      } else if (req.getPathInfo().equals("/tune/generate")) {
+      } else if (req.getPathInfo().equals("/tune/render")) {
         handleGenerateTune(req, res);
       } else if (req.getPathInfo().equals("/ring")) {
         handleRing(req, res);

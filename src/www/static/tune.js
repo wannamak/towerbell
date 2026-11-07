@@ -17,6 +17,8 @@
  *  under the License.
  */
 function onGenerateScore() {
+  const tunescoreElement = document.getElementById('tunescore')
+  tunescoreElement.innerHTML = ''
   sendRequest('POST', '/api/tune/render', {
       tempoNoteValue: document.getElementById('temponotevalue').value,
       beatsPerMinute: document.getElementById('beatsperminute').value,
@@ -29,7 +31,7 @@ function onGenerateScore() {
     if (err) {
       console.error('Error:', err);
     } else {
-      document.getElementById('tunescore').innerHTML = response;
+      tunescoreElement.innerHTML = response;
     }
   });
 }
