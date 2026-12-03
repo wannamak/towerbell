@@ -22,6 +22,7 @@ import towerbell.Proto;
 import towerbell.configuration.ConfigurationManager;
 import towerbell.configuration.SilenceManager;
 import towerbell.music.Pitch;
+import towerbell.schedule.RingType;
 import towerbell.schedule.ScheduleManager;
 import towerbell.schedule.ScheduledRing;
 
@@ -135,7 +136,7 @@ public abstract class BellRinger {
   }
 
   private int getNumRings(ScheduledRing scheduledRing) {
-    if (scheduledRing.getSchedule().isHourlyRing()) {
+    if (scheduledRing.getSchedule().getRingType() == RingType.HOUR_NUMBER) {
       int hourOfDay = scheduledRing.getRingTime().getHour();
       if (hourOfDay == 0) {
         return 12;

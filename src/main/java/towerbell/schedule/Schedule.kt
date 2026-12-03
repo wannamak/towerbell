@@ -21,6 +21,12 @@ package towerbell.schedule
 import java.time.DayOfWeek
 import java.time.LocalTime
 
+enum class RingType {
+  NUM_RINGS,
+  HOUR_NUMBER,
+  TUNE
+}
+
 data class Schedule(
   val scheduleId: Int,
   val daysOfWeek: Set<DayOfWeek>,
@@ -29,11 +35,11 @@ data class Schedule(
   val endTime: LocalTime?,
   // 0 for no period.
   val periodMinutes: Int,
+  val isEnabled: Boolean,
+  val ringType: RingType,
   val numRings: Int?,
-  val isHourlyRing: Boolean,
   val ringDurationMillis: Int?,
   val silenceDurationMillis: Int?,
-  val isEnabled: Boolean,
   val tuneSelectorId: Int?,
   val tuneSelectorName: String?
 )

@@ -124,8 +124,8 @@ public class ScheduleManager {
       if (oldSchedule.getNumRings() != newSchedule.getNumRings()) {
         updater.updateColumn("NumRings", newSchedule.getNumRings());
       }
-      if (oldSchedule.isHourlyRing() != newSchedule.isHourlyRing()) {
-        updater.updateColumn("IsHourlyRing", newSchedule.isHourlyRing());
+      if (oldSchedule.getRingType() != newSchedule.getRingType()) {
+        updater.updateColumn("RingType", newSchedule.getRingType().name());
       }
       if (oldSchedule.getRingDurationMillis() != newSchedule.getRingDurationMillis()) {
         updater.updateColumn("RingDurationMillis", newSchedule.getRingDurationMillis());
@@ -162,8 +162,8 @@ public class ScheduleManager {
   public synchronized void addNewSchedule(Schedule schedule) {
     String url = String.format("jdbc:sqlite:%s", fixedConfig.getDatabasePath());
     String sql = "INSERT INTO Schedule (Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, " +
-        "Saturday, StartTime, EndTime, PeriodMinutes, NumRings, IsHourlyRing, " +
-        "RingDurationMillis, SilenceDurationMillis, IsEnabled) VALUES (?, ?, ?, ?, ?, ?, " +
+        "Saturday, StartTime, EndTime, PeriodMinutes, IsEnabled, RingType, NumRings, " +
+        "RingDurationMillis, SilenceDurationMillis) VALUES (?, ?, ?, ?, ?, ?, " +
         "?, ?, ?, ?, ?, ?, " +
         "?, ?, ?)";
     try (Connection conn = DriverManager.getConnection(url);
@@ -185,11 +185,11 @@ public class ScheduleManager {
             + schedule.getEndTime().getMinute());
       }
       stmt.setInt(index++, schedule.getPeriodMinutes());
+      stmt.setBoolean(index++, schedule.isEnabled());
+      stmt.setString(index++, schedule.getRingType().name());
       stmt.setInt(index++, schedule.getNumRings());
-      stmt.setBoolean(index++, schedule.isHourlyRing());
       stmt.setInt(index++, schedule.getRingDurationMillis());
       stmt.setInt(index++, schedule.getSilenceDurationMillis());
-      stmt.setBoolean(index++, schedule.isEnabled());
       stmt.executeUpdate();
       reload();
     } catch (SQLException e) {

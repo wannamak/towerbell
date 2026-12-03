@@ -1,6 +1,7 @@
 package towerbell.www.template
 
 import towerbell.configuration.SilenceManager
+import towerbell.schedule.RingType
 import towerbell.schedule.ScheduleManager
 import towerbell.schedule.ScheduledRing
 import towerbell.www.TimeFormatter
@@ -45,8 +46,8 @@ open class InfoBoxReplacements(
     val ringTime = nextRing.ringTime
 
     val numRings = when {
-      schedule.isHourlyRing && ringTime != null -> if (ringTime.hour % 12 == 0) 12 else ringTime.hour % 12
-      (schedule.numRings ?: 0) > 0 -> schedule.numRings
+      schedule.ringType == RingType.HOUR_NUMBER && ringTime != null -> if (ringTime.hour % 12 == 0) 12 else ringTime.hour % 12
+      schedule.ringType == RingType.NUM_RINGS && (schedule.numRings ?: 0) > 0 -> schedule.numRings
       else -> return null
     }
 

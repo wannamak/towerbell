@@ -32,6 +32,7 @@ import towerbell.configuration.ConfigurationManager;
 import towerbell.configuration.SilenceManager;
 import towerbell.music.Pitch;
 import towerbell.ringer.BellRinger;
+import towerbell.schedule.RingType;
 import towerbell.schedule.Schedule;
 import towerbell.schedule.ScheduleFactory;
 import towerbell.schedule.ScheduleManager;
@@ -362,9 +363,11 @@ public class ApiServlet extends HttpServlet {
       boolean isEnabled = obj.has("isenabled") && obj.getString("isenabled").equals("1");
 
       return ValidationResult.success(scheduleFactory.createFromFields(scheduleId,
-          daysOfWeek, startTimeResult.object, endTimeResult.object, periodMinutes, numRings,
-          isHourlyRing, configurationManager.getRingDurationMillis(), silenceDurationMillis,
-          isEnabled));
+          daysOfWeek, startTimeResult.object, endTimeResult.object, periodMinutes,
+          isEnabled, RingType.NUM_RINGS,
+          numRings,
+          configurationManager.getRingDurationMillis(), silenceDurationMillis,
+          null /* tune selector id */));
     } catch (JSONException e) {
       logger.log(Level.WARNING, e.getMessage(), e);
       return ValidationResult.failure("An unexpected error occurred.", "");

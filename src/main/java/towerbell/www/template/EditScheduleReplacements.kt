@@ -1,6 +1,7 @@
 package towerbell.www.template
 
 import towerbell.configuration.ConfigurationManager
+import towerbell.schedule.RingType
 import towerbell.schedule.Schedule
 import towerbell.www.ScheduleFormatter
 import java.time.LocalTime
@@ -19,16 +20,16 @@ class EditScheduleReplacements(val configurationManager: ConfigurationManager) {
     val numRings = schedule.numRings ?: 0
     val checkedMap = buildMap {
       putAll(schedule.daysOfWeek.associate { it.name.lowercase() to true })
-      if (schedule.isHourlyRing) {
+      if (schedule.ringType == RingType.HOUR_NUMBER) {
         put("ishourly", true)
-      } else if (numRings > 0) {
+      } else if (schedule.ringType == RingType.NUM_RINGS && numRings > 0) {
         put("isspecified", true)
       }
     }
 
     // These values are quoted in the JavaScript.
     val valueMap = buildMap {
-      if (!schedule.isHourlyRing && numRings > 0) {
+      if (schedule.ringType == RingType.NUM_RINGS && numRings > 0) {
         put("numrings", numRings.toString())
       }
 

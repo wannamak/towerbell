@@ -18,6 +18,7 @@
  */
 package towerbell.www
 
+import towerbell.schedule.RingType
 import towerbell.schedule.Schedule
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -40,10 +41,17 @@ class ScheduleFormatter {
     add("""  <div class="cell" style="text-align: right;">${formatLocalTime(schedule.startTime)}</div>""")
 
     add("""  <div class="cell">""")
-    val numRings = schedule.numRings ?: 0
-    when {
-      numRings > 0 -> add("$numRings ring${if (numRings > 1) "s" else ""}")
-      schedule.isHourlyRing -> add("hour-number")
+    when (schedule.ringType) {
+      RingType.NUM_RINGS -> {
+        val numRings = schedule.numRings ?: 0
+        add("$numRings ring${if (numRings > 1) "s" else ""}")
+      }
+      RingType.HOUR_NUMBER -> {
+        add("hour-number")
+      }
+      RingType.TUNE -> {
+        add("tune")
+      }
     }
     add("</div>")
 

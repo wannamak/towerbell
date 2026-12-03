@@ -58,21 +58,33 @@ public class ScheduleFactory {
     LocalTime endTime = rawEndTime == -1 ? null : LocalTime.of(rawEndTime / 100, rawEndTime % 100);
 
     int periodMinutes = rs.getInt("PeriodMinutes");
-
-    int numRings = rs.getInt("NumRings");
-    boolean isHourlyRing = rs.getInt("IsHourlyRing") > 0;
-
-    int ringDurationMillis = rs.getInt("RingDurationMillis");
-    int silenceDurationMillis = rs.getInt("SilenceDurationMillis");
-
     boolean isEnabled = rs.getInt("IsEnabled") > 0;
 
-    int tuneSelectorId = rs.getInt("TuneSelectorId");
-    String tuneSelectorName = rs.getString("TuneSelectorName");
+    RingType ringType = RingType.valueOf(rs.getString("RingType"));
+    Integer numRings = null;
+    Integer ringDurationMillis = null;
+    Integer silenceDurationMillis = null;
+    Integer tuneSelectorId = null;
+    String tuneSelectorName = null;
 
+    switch (ringType) {
+      case NUM_RINGS -> {
+        numRings = rs.getInt("NumRings");
+        ringDurationMillis = rs.getInt("RingDurationMillis");
+        silenceDurationMillis = rs.getInt("SilenceDurationMillis");
+      }
+      case HOUR_NUMBER -> {
+        ringDurationMillis = rs.getInt("RingDurationMillis");
+        silenceDurationMillis = rs.getInt("SilenceDurationMillis");
+      }
+      case TUNE -> {
+        tuneSelectorId = rs.getInt("TuneSelectorId");
+        tuneSelectorName = rs.getString("TuneSelectorName");
+      }
+    }
     return new Schedule(scheduleId, daysOfWeek, startTime, endTime,
-        periodMinutes, numRings, isHourlyRing, ringDurationMillis, silenceDurationMillis,
-        isEnabled, tuneSelectorId, tuneSelectorName);
+        periodMinutes, isEnabled, ringType, numRings, ringDurationMillis, silenceDurationMillis,
+        tuneSelectorId, tuneSelectorName);
   }
 
   public Schedule createFromFields(
@@ -81,12 +93,13 @@ public class ScheduleFactory {
       LocalTime startTime,
       LocalTime endTime,
       int periodMinutes,  // -1 for no period
-      int numRings,  // 0 if isHourlyRing
-      boolean isHourlyRing,
-      int ringDurationMillis,
-      int silenceDurationMillis,
-      boolean isEnabled) {
-    return new Schedule(scheduleId, daysOfWeek, startTime, endTime, periodMinutes, numRings,
-        isHourlyRing, ringDurationMillis, silenceDurationMillis, isEnabled, null, null);
+      boolean isEnabled,
+      RingType ringType,
+      Integer numRings,
+      Integer ringDurationMillis,
+      Integer silenceDurationMillis,
+      Integer tuneSelectorId) {
+    return new Schedule(scheduleId, daysOfWeek, startTime, endTime, periodMinutes, isEnabled,
+        ringType, numRings, ringDurationMillis, silenceDurationMillis, tuneSelectorId, null);
   }
 }
