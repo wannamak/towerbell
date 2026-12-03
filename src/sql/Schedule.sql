@@ -28,10 +28,10 @@ CREATE TABLE Schedule
   StartTime INT NOT NULL,
   EndTime INT NOT NULL DEFAULT -1,
   PeriodMinutes INT NOT NULL DEFAULT 0,
-  NumRings INT NOT NULL DEFAULT 1,
+  NumRings INT,
   IsHourlyRing INT NOT NULL DEFAULT 0,
-  RingDurationMillis INT NOT NULL,
-  SilenceDurationMillis INT NOT NULL,
+  RingDurationMillis INT,
+  SilenceDurationMillis INT,
   LastModifiedTime timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
   IsEnabled INT NOT NULL DEFAULT 1,
   TuneSelectorId INT
@@ -39,12 +39,12 @@ CREATE TABLE Schedule
 
 INSERT INTO Schedule (Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday,
  StartTime, EndTime, PeriodMinutes, NumRings, IsHourlyRing,
- RingDurationMillis, SilenceDurationMillis, TuneSelectorId)
-VALUES (0, 1, 1, 1, 1, 1, 1, 0900, 1800, 60, 0, 1, 3000, 3000, NULL),
-       (0, 1, 1, 1, 1, 1, 1, 0930, 1730, 60, 1, 0, 3000, 3000, NULL),
-       (1, 0, 0, 0, 0, 0, 0, 1300, 1800, 60, 0, 1, 3000, 3000, NULL),
-       (1, 0, 0, 0, 0, 0, 0, 1330, 1730, 60, 1, 0, 3000, 3000, NULL),
-       (1, 0, 0, 0, 0, 0, 0, 0820,   -1,  0, 3, 0, 3000, 3000, NULL),
-       (1, 0, 0, 0, 0, 0, 0, 1050,   -1,  0, 3, 0, 3000, 3000, NULL);
+ RingDurationMillis, SilenceDurationMillis, IsEnabled, TuneSelectorId)
+VALUES (0, 1, 1, 1, 1, 1, 1, 0900, 1800, 60, 0, 1, 3000, 3000, 1, NULL),
+       (0, 1, 1, 1, 1, 1, 1, 0930, 1730, 60, 1, 0, 3000, 3000, 1, NULL),
+       (1, 0, 0, 0, 0, 0, 0, 1300, 1800, 60, 0, 1, 3000, 3000, 1, NULL),
+       (1, 0, 0, 0, 0, 0, 0, 1330, 1730, 60, 1, 0, 3000, 3000, 1, NULL),
+       (1, 0, 0, 0, 0, 0, 0, 0820,   -1,  0, 3, 0, 3000, 3000, 1, NULL),
+       (1, 0, 0, 0, 0, 0, 0, 1050,   -1,  0, 3, 0, 3000, 3000, 1, NULL);
 
 -- ALTER TABLE Schedule ADD COLUMN IsEnabled INT NOT NULL DEFAULT 1;

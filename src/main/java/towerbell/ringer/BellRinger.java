@@ -121,11 +121,11 @@ public abstract class BellRinger {
         }
         logger.finest("Begin ring " + (i + 1) + " of " + numRings);
         beginStrike(SINGLE_BELL_ARBITRARY_PITCH);
-        threadSleep(scheduledRing.schedule().getRingDurationMillis());
+        threadSleep(scheduledRing.getSchedule().getRingDurationMillis());
         logger.finest("End ring " + (i + 1) + " of " + numRings);
         endStrike(SINGLE_BELL_ARBITRARY_PITCH);
         if (i < numRings - 1) {
-          threadSleep(scheduledRing.schedule().getSilenceDurationMillis());
+          threadSleep(scheduledRing.getSchedule().getSilenceDurationMillis());
         }
       }
     } finally {
@@ -135,8 +135,8 @@ public abstract class BellRinger {
   }
 
   private int getNumRings(ScheduledRing scheduledRing) {
-    if (scheduledRing.schedule().isHourlyRing()) {
-      int hourOfDay = scheduledRing.ringTime().getHour();
+    if (scheduledRing.getSchedule().isHourlyRing()) {
+      int hourOfDay = scheduledRing.getRingTime().getHour();
       if (hourOfDay == 0) {
         return 12;
       } else if (hourOfDay > 12) {
@@ -145,7 +145,7 @@ public abstract class BellRinger {
         return hourOfDay;
       }
     } else {
-      return scheduledRing.schedule().getNumRings();
+      return scheduledRing.getSchedule().getNumRings();
     }
   }
 

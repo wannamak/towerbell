@@ -67,9 +67,12 @@ public class ScheduleFactory {
 
     boolean isEnabled = rs.getInt("IsEnabled") > 0;
 
+    int tuneSelectorId = rs.getInt("TuneSelectorId");
+    String tuneSelectorName = rs.getString("TuneSelectorName");
+
     return new Schedule(scheduleId, daysOfWeek, startTime, endTime,
         periodMinutes, numRings, isHourlyRing, ringDurationMillis, silenceDurationMillis,
-        isEnabled);
+        isEnabled, tuneSelectorId, tuneSelectorName);
   }
 
   public Schedule createFromFields(
@@ -84,6 +87,6 @@ public class ScheduleFactory {
       int silenceDurationMillis,
       boolean isEnabled) {
     return new Schedule(scheduleId, daysOfWeek, startTime, endTime, periodMinutes, numRings,
-        isHourlyRing, ringDurationMillis, silenceDurationMillis, isEnabled);
+        isHourlyRing, ringDurationMillis, silenceDurationMillis, isEnabled, null, null);
   }
 }

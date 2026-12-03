@@ -16,29 +16,32 @@ class EditScheduleReplacements(val configurationManager: ConfigurationManager) {
 
   private fun getFinalScriptForEdit(schedule: Schedule): String {
     // These values aren't quoted in the JavaScript.
+    val numRings = schedule.numRings ?: 0
     val checkedMap = buildMap {
       putAll(schedule.daysOfWeek.associate { it.name.lowercase() to true })
       if (schedule.isHourlyRing) {
         put("ishourly", true)
-      } else if (schedule.numRings > 0) {
+      } else if (numRings > 0) {
         put("isspecified", true)
       }
     }
 
     // These values are quoted in the JavaScript.
     val valueMap = buildMap {
-      if (!schedule.isHourlyRing && schedule.numRings > 0) {
-        put("numrings", schedule.numRings.toString())
+      if (!schedule.isHourlyRing && numRings > 0) {
+        put("numrings", numRings.toString())
       }
 
       if (schedule.periodMinutes > 0) {
         put("periodminutes", schedule.periodMinutes.toString())
       }
 
-      schedule.startTime?.let { putTime("start", it) }
+      schedule.startTime.let { putTime("start", it) }
       schedule.endTime?.let { putTime("end", it) }
 
-      put("silence", ScheduleFormatter.formatMilliseconds(schedule.silenceDurationMillis))
+      schedule.silenceDurationMillis?.let {
+        put("silence", ScheduleFormatter.formatMilliseconds(it))
+      }
       put("scheduleid", schedule.scheduleId.toString())
       put("isenabled", if (schedule.isEnabled) "1" else "0")
     }

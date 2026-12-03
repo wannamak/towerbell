@@ -46,7 +46,7 @@ open class InfoBoxReplacements(
 
     val numRings = when {
       schedule.isHourlyRing && ringTime != null -> if (ringTime.hour % 12 == 0) 12 else ringTime.hour % 12
-      schedule.numRings > 0 -> schedule.numRings
+      (schedule.numRings ?: 0) > 0 -> schedule.numRings
       else -> return null
     }
 

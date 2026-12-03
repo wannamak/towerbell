@@ -55,7 +55,7 @@ public class SchedulerThread extends Thread implements DatabaseUpdateListener {
     while (true) {
       ScheduledRing nextRing = scheduleManager.getNextRing();
 
-      if (nextRing == null || nextRing.ringTime() == null) {
+      if (nextRing == null || nextRing.getRingTime() == null) {
         synchronized (lock) {
           logger.info("No schedules found.  Waiting forever.");
           try {
@@ -67,10 +67,10 @@ public class SchedulerThread extends Thread implements DatabaseUpdateListener {
         continue;
       }
 
-      logger.fine("Next ring: " + nextRing.ringTime() + " for " + nextRing.schedule());
+      logger.fine("Next ring: " + nextRing.getRingTime() + " for " + nextRing.getSchedule());
 
       long millisUntilNextRing = ZonedDateTime.now().until(
-          nextRing.ringTime(), java.time.temporal.ChronoUnit.MILLIS);
+          nextRing.getRingTime(), java.time.temporal.ChronoUnit.MILLIS);
 
       if (millisUntilNextRing > 0) {
         try {

@@ -20,5 +20,4 @@ package towerbell.schedule;
 
 import java.time.ZonedDateTime;
 
-public record ScheduledRing(ZonedDateTime ringTime, Schedule schedule) {
-}
+data class ScheduledRing(val ringTime: ZonedDateTime, val schedule: Schedule)

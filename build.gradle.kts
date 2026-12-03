@@ -1,5 +1,5 @@
 plugins {
-  kotlin("jvm") version "2.0.0"
+  kotlin("jvm") version "2.3.0"
   id("com.google.protobuf") version "0.9.4"
   java
   `java-test-fixtures`
