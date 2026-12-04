@@ -79,14 +79,24 @@ $HEADER
 
       <div class="row footer">
         <div class="cell">
-          <input id="ishourly" name="ishourly" type="checkbox" onchange="onHourlyCheckboxChanged(this)">
-          <label for="ishourly">ring the hour-number</label>; or<br/>
+          <div class="ring-radio-div" id="ring-radio-div">
+            <input id="ishourly" name="ringtype" value="HOUR_NUMBER" type="radio" onchange="onRingRadioChanged()">
+            <label for="ishourly">ring the hour-number; or</label>
 
-          <input id="isspecified" name="isspecified" type="checkbox" onchange="onSpecifiedCheckboxChanged(this)">
-          ring the specified number of rings:
-          <input id="numrings" name="numrings" type="number" min="0" max="999"
-                 class="inputbox" style="width: 6ch;" oninput="onNumRingsChanged(this)">
-          <label for="numrings">ring(s)</label>
+            <input id="isspecified" name="ringtype" value="NUM_RINGS" type="radio" onchange="onRingRadioChanged()">
+            <label for="isspecified">ring the specified number of rings:
+            <input id="numrings" name="numrings" type="number" min="0" max="999"
+                   class="inputbox" style="width: 6ch;" oninput="onNumRingsChanged(this)">
+            <label for="numrings">ring(s); or</label>
+            </label>
+
+            <input id="istune" name="ringtype" value="TUNE" type="radio" onchange="onRingRadioChanged()">
+            <label for="istune">ring a set of tunes:</label>
+
+            <select id="tuneselectorid" name="tuneselectorid">
+              <option value="1">Christmas</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -157,6 +167,7 @@ $HEADER
 $FINAL_SCRIPT
 const numRingsElement = document.getElementById("numrings");
 savedNumRings = numRingsElement.value;
+onRingRadioChanged();
 </script>
 
 </body>

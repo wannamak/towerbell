@@ -28,6 +28,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -121,21 +122,25 @@ public class ScheduleManager {
       if (oldSchedule.getPeriodMinutes() != newSchedule.getPeriodMinutes()) {
         updater.updateColumn("PeriodMinutes", newSchedule.getPeriodMinutes());
       }
-      if (oldSchedule.getNumRings() != newSchedule.getNumRings()) {
-        updater.updateColumn("NumRings", newSchedule.getNumRings());
-      }
-      if (oldSchedule.getRingType() != newSchedule.getRingType()) {
-        updater.updateColumn("RingType", newSchedule.getRingType().name());
-      }
-      if (oldSchedule.getRingDurationMillis() != newSchedule.getRingDurationMillis()) {
-        updater.updateColumn("RingDurationMillis", newSchedule.getRingDurationMillis());
-      }
-      if (oldSchedule.getSilenceDurationMillis() != newSchedule.getSilenceDurationMillis()) {
-        updater.updateColumn("SilenceDurationMillis", newSchedule.getSilenceDurationMillis());
-      }
+
       if (oldSchedule.isEnabled() != newSchedule.isEnabled()) {
         updater.updateColumn("IsEnabled", newSchedule.isEnabled());
       }
+
+      if (oldSchedule.getRingType() != newSchedule.getRingType()) {
+        updater.updateColumn("RingType", newSchedule.getRingType().name());
+      }
+
+      if (!Objects.equals(oldSchedule.getNumRings(), newSchedule.getNumRings())) {
+        updater.updateColumn("NumRings", newSchedule.getNumRings());
+      }
+      if (!Objects.equals(oldSchedule.getRingDurationMillis(), newSchedule.getRingDurationMillis())) {
+        updater.updateColumn("RingDurationMillis", newSchedule.getRingDurationMillis());
+      }
+      if (!Objects.equals(oldSchedule.getSilenceDurationMillis(), newSchedule.getSilenceDurationMillis())) {
+        updater.updateColumn("SilenceDurationMillis", newSchedule.getSilenceDurationMillis());
+      }
+
       reload();
       return true;
     } catch (SQLException e) {
@@ -163,9 +168,9 @@ public class ScheduleManager {
     String url = String.format("jdbc:sqlite:%s", fixedConfig.getDatabasePath());
     String sql = "INSERT INTO Schedule (Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, " +
         "Saturday, StartTime, EndTime, PeriodMinutes, IsEnabled, RingType, NumRings, " +
-        "RingDurationMillis, SilenceDurationMillis) VALUES (?, ?, ?, ?, ?, ?, " +
+        "RingDurationMillis, SilenceDurationMillis, TuneSelectorId) VALUES (?, ?, ?, ?, ?, ?, " +
         "?, ?, ?, ?, ?, ?, " +
-        "?, ?, ?)";
+        "?, ?, ?, ?)";
     try (Connection conn = DriverManager.getConnection(url);
          PreparedStatement stmt = conn.prepareStatement(sql)) {
       int index = 1;
@@ -187,9 +192,10 @@ public class ScheduleManager {
       stmt.setInt(index++, schedule.getPeriodMinutes());
       stmt.setBoolean(index++, schedule.isEnabled());
       stmt.setString(index++, schedule.getRingType().name());
-      stmt.setInt(index++, schedule.getNumRings());
-      stmt.setInt(index++, schedule.getRingDurationMillis());
-      stmt.setInt(index++, schedule.getSilenceDurationMillis());
+      stmt.setObject(index++, schedule.getNumRings(), Types.INTEGER);
+      stmt.setObject(index++, schedule.getRingDurationMillis(), Types.INTEGER);
+      stmt.setObject(index++, schedule.getSilenceDurationMillis(), Types.INTEGER);
+      stmt.setObject(index++, schedule.getTuneSelectorId(), Types.INTEGER);
       stmt.executeUpdate();
       reload();
     } catch (SQLException e) {

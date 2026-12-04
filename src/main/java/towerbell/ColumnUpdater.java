@@ -21,6 +21,7 @@ package towerbell;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -51,12 +52,12 @@ public class ColumnUpdater {
     }
   }
 
-  public void updateColumn(String columnName, int value) throws SQLException {
+  public void updateColumn(String columnName, Integer value) throws SQLException {
     String sql = String.format(
         "UPDATE %s SET %s = ?, LastModifiedTime = CURRENT_TIMESTAMP WHERE %s = %d",
         tableName, columnName, idColumnName, id);
     try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-      stmt.setInt(1, value);
+      stmt.setObject(1, value, Types.INTEGER);
       stmt.executeUpdate();
     } catch (SQLException e) {
       logger.log(Level.WARNING, e.getMessage(), e);

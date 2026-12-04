@@ -50,7 +50,7 @@ class ScheduleFormatter {
         add("hour-number")
       }
       RingType.TUNE -> {
-        add("tune")
+        add(schedule.tuneSelectorName)
       }
     }
     add("</div>")
@@ -60,8 +60,8 @@ class ScheduleFormatter {
     add("""  <div class="cell" style="text-align: right;">${formatLocalTime(schedule.endTime)}</div>""")
 
     add("""  <div class="cell">""")
-    add("""<a onclick="onUpdate(${schedule.scheduleId});\"><img alt="Update" src="/static/update.png"></a>""")
-    add("""<a onclick="onDelete(${schedule.scheduleId});\"><img alt="Delete" src="/static/delete.png"></a>""")
+    add("""<a onclick="onUpdate(${schedule.scheduleId});"><img alt="Update" src="/static/update.png"></a>""")
+    add("""<a onclick="onDelete(${schedule.scheduleId});"><img alt="Delete" src="/static/delete.png"></a>""")
     add("</div>")
 
     add("</div>")

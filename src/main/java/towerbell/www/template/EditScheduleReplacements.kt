@@ -24,6 +24,8 @@ class EditScheduleReplacements(val configurationManager: ConfigurationManager) {
         put("ishourly", true)
       } else if (schedule.ringType == RingType.NUM_RINGS && numRings > 0) {
         put("isspecified", true)
+      } else {
+        put("istune", true)
       }
     }
 
@@ -40,9 +42,9 @@ class EditScheduleReplacements(val configurationManager: ConfigurationManager) {
       schedule.startTime.let { putTime("start", it) }
       schedule.endTime?.let { putTime("end", it) }
 
-      schedule.silenceDurationMillis?.let {
-        put("silence", ScheduleFormatter.formatMilliseconds(it))
-      }
+      val silenceDurationMillis = schedule.silenceDurationMillis ?:
+          configurationManager.defaultSilenceDurationMillis
+      put("silence", ScheduleFormatter.formatMilliseconds(silenceDurationMillis))
       put("scheduleid", schedule.scheduleId.toString())
       put("isenabled", if (schedule.isEnabled) "1" else "0")
     }

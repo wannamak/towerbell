@@ -1,0 +1,19 @@
+.ring-radio-div {
+  display: grid;
+  grid-template-columns: auto 1fr;  /* radio | label */
+  column-gap: 0.5rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  justify-items: start;
+}
+
+.ring-radio-div input[type="radio"] {
+  margin: 0;
+}
+
+.ring-radio-div select {
+  grid-column: 2;
+  margin-top: 0.5rem;
+  font-size: 1.3rem;
+  padding: 5px;
+}

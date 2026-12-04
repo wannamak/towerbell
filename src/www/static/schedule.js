@@ -17,26 +17,16 @@
  *  under the License.
  */
 
-function onHourlyCheckboxChanged(hourlyCheckbox) {
-  const isSpecifiedElement = document.getElementById("isspecified");
-  if (hourlyCheckbox.checked) {
-    const numRingsElement = document.getElementById("numrings");
-    savedNumRings = numRingsElement.value;
-    numRingsElement.value = "";
-    isSpecifiedElement.checked = false;
-  } else {
-    numRingsElement.value = savedNumRings;
-    isSpecifiedElement.checked = true;
-  }
-}
+function onRingRadioChanged() {
+  const hourlyRadioElement = document.getElementById("ishourly");
+  const specifiedRadioElement = document.getElementById("isspecified");
+  const tuneRadioElement = document.getElementById("istune");
 
-function onSpecifiedCheckboxChanged(specifiedCheckbox) {
-  const isHourlyElement = document.getElementById("ishourly");
-  if (specifiedCheckbox.checked) {
-    isHourlyElement.checked = false;
-  } else {
-    isHourlyElement.checked = true;
-  }
+  const silenceMillisElement = document.getElementById("silence");
+  silenceMillisElement.disabled = !(hourlyRadioElement.checked || specifiedRadioElement.checked);
+
+  const numRingsElement = document.getElementById("numrings");
+  numRingsElement.disabled = (hourlyRadioElement.checked || tuneRadioElement.checked);
 }
 
 function onNumRingsChanged(numRings) {
@@ -114,6 +104,9 @@ savedBorders = {}
 
 function getElement(id) {
   const el = document.getElementById(id);
+  if (el == null) {
+    console.log("A validation failure was returned with a nonexistent element named [" + id + "]");
+  }
   if (el.type === 'checkbox') return el.closest('div');
   return el;
 }

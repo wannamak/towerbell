@@ -329,6 +329,12 @@ public class ApiServlet extends HttpServlet {
         return ValidationResult.failure("Please specify a start time.", "starthour", "startminute", "startampm");
       }
 
+      String ringTypeStr = obj.getString("ringtype");
+      if (ringTypeStr == null) {
+        return ValidationResult.failure("Please specify a ring type.", "ring-radio-div");
+      }
+      RingType ringType = RingType.valueOf(ringTypeStr);
+
       ValidationResult<LocalTime> endTimeResult = buildLocalTime(obj, "endhour", "endminute", "endampm");
       if (endTimeResult.object != null && !endTimeResult.object.isAfter(startTimeResult.object)) {
         return ValidationResult.failure("End time must be after start time.", "endhour", "endminute", "endampm");
@@ -337,22 +343,31 @@ public class ApiServlet extends HttpServlet {
       String periodMinutesStr = obj.getString("periodminutes");
       int periodMinutes = toInt(periodMinutesStr, 0);
 
-      String numRingsStr = obj.getString("numrings");
-      int numRings = toInt(numRingsStr, 0);
-
-      boolean isHourlyRing = obj.has("ishourly") && obj.getString("ishourly").equals("on");
-
-      if (!isHourlyRing && numRings == 0) {
-        return ValidationResult.failure(
-            "Please specify either an hourly ring or number of rings.",
-            "ishourly", "numrings");
+      Integer numRings = null;
+      Integer ringDurationMillis = null;
+      Integer silenceDurationMillis = null;
+      Integer tuneSelectorId = null;
+      if (ringType == RingType.NUM_RINGS) {
+        String numRingsStr = obj.getString("numrings");
+        numRings = toInt(numRingsStr, 0);
       }
 
-      int silenceDurationMillis = toMillis(obj.getString("silence"));
-      if (silenceDurationMillis == 0) {
-        return ValidationResult.failure(
-            "Please specify a silence duration.",
-            "silence");
+      if (ringType == RingType.HOUR_NUMBER || ringType == RingType.NUM_RINGS) {
+        ringDurationMillis = configurationManager.getRingDurationMillis();
+
+        silenceDurationMillis = toMillis(obj.getString("silence"));
+        if (silenceDurationMillis == 0) {
+          return ValidationResult.failure(
+              "Please specify a silence duration.",
+              "silence");
+        }
+      }
+
+      if (ringType == RingType.TUNE) {
+        tuneSelectorId = toInt(obj.getString("tuneselectorid"), -1);
+        if (tuneSelectorId == -1) {
+          return ValidationResult.failure("Please specify a tune.", "tuneselectorid");
+        }
       }
 
       int scheduleId = 0;
@@ -364,10 +379,9 @@ public class ApiServlet extends HttpServlet {
 
       return ValidationResult.success(scheduleFactory.createFromFields(scheduleId,
           daysOfWeek, startTimeResult.object, endTimeResult.object, periodMinutes,
-          isEnabled, RingType.NUM_RINGS,
-          numRings,
-          configurationManager.getRingDurationMillis(), silenceDurationMillis,
-          null /* tune selector id */));
+          isEnabled, ringType,
+          numRings, ringDurationMillis, silenceDurationMillis,
+          tuneSelectorId));
     } catch (JSONException e) {
       logger.log(Level.WARNING, e.getMessage(), e);
       return ValidationResult.failure("An unexpected error occurred.", "");
