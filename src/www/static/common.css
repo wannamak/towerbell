@@ -106,3 +106,19 @@ body {
   color: red;
   font-size: 20px;
 }
+
+div.page {
+  display: flex;
+  flex-direction: column;
+  gap: 3em;
+  width: fit-content;
+  padding-left: 3em;
+}
+
+div.info-page {
+  display: flex;
+  flex-direction: column;
+  gap: 3em;
+  justify-content: center;
+  align-items: center;
+}

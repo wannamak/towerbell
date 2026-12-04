@@ -77,7 +77,8 @@ class TemplateEngine(
   fun getAddTuneHtml() = expand(tuneTemplate, addTuneReplacements.replacements + commonReplacements)
   fun getEditTuneHtml(tune: Tune) = expand(tuneTemplate,
     editTuneReplacements.getReplacements(tune) + commonReplacements)
-  fun getTuneSelectorListHtml() = expand(tuneSelectorListTemplate, tuneSelectorListReplacements.replacements)
+  fun getTuneSelectorListHtml() = expand(tuneSelectorListTemplate,
+    tuneSelectorListReplacements.replacements + commonReplacements)
 
   fun readTemplates() {
     ringTemplate = readFile("ring-template.html")
