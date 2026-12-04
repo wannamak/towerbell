@@ -25,6 +25,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.eclipse.jetty.security.HashLoginService;
 import org.eclipse.jetty.security.UserStore;
 import org.eclipse.jetty.util.security.Credential;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -270,7 +271,7 @@ public class ApiServlet extends HttpServlet {
       throws IOException {
     res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
     JSONObject response = new JSONObject();
-    response.put("errorFields", errorFields);
+    response.put("errorFields", new JSONArray(errorFields));
     response.put("errorMessage", errorMessage);
 
     res.setContentType("application/json");
@@ -329,10 +330,10 @@ public class ApiServlet extends HttpServlet {
         return ValidationResult.failure("Please specify a start time.", "starthour", "startminute", "startampm");
       }
 
-      String ringTypeStr = obj.getString("ringtype");
-      if (ringTypeStr == null) {
+      if (!obj.has("ringtype")) {
         return ValidationResult.failure("Please specify a ring type.", "ring-radio-div");
       }
+      String ringTypeStr = obj.getString("ringtype");
       RingType ringType = RingType.valueOf(ringTypeStr);
 
       ValidationResult<LocalTime> endTimeResult = buildLocalTime(obj, "endhour", "endminute", "endampm");
@@ -383,8 +384,8 @@ public class ApiServlet extends HttpServlet {
           numRings, ringDurationMillis, silenceDurationMillis,
           tuneSelectorId));
     } catch (JSONException e) {
-      logger.log(Level.WARNING, e.getMessage(), e);
-      return ValidationResult.failure("An unexpected error occurred.", "");
+      logger.log(Level.WARNING, "Validation exception", e);
+      return ValidationResult.failure("An unexpected error occurred.");
     }
   }
 
@@ -449,7 +450,7 @@ public class ApiServlet extends HttpServlet {
           defaultSilenceDurationMillis));
     } catch (JSONException e) {
       logger.log(Level.WARNING, e.getMessage(), e);
-      return ValidationResult.failure("An unexpected error occurred.", "");
+      return ValidationResult.failure("An unexpected error occurred.");
     }
   }
 

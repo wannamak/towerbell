@@ -88,12 +88,12 @@ function onAddOrUpdate(url) {
       restoreBorders();
       document.getElementById("errorMessage").innerText = "";
 
-      if (err.errorFields) {
+      if (Array.isArray(err.errorFields) && err.errorFields.length > 0) {
+        console.log("test [" + err.errorFields + "]");
         highlightElements(err.errorFields);
       }
-      if (err.errorMessage) {
-        document.getElementById("errorMessage").innerText = err.errorMessage;
-      }
+      document.getElementById("errorMessage").innerText = (
+          err.errorMessage || "An unexpected error occurred.");
     } else {
       location.href = "/";
     }
