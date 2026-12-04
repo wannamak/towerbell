@@ -28,6 +28,7 @@ import towerbell.schedule.SchedulerThread;
 import towerbell.tune.RenderCache;
 import towerbell.tune.TuneManager;
 import towerbell.tune.TuneRenderer;
+import towerbell.tune.TuneSelectorManager;
 import towerbell.www.WebServerThread;
 
 import java.io.BufferedReader;
@@ -68,6 +69,7 @@ public class TowerBell {
     BellRinger bellRinger = instantiateRingerClass(configurationManager, silenceManager);
     TuneRenderer tuneRenderer = new TuneRenderer(fixedConfig);
     RenderCache renderCache = new RenderCache(fixedConfig, tuneRenderer);
+    TuneSelectorManager tuneSelectorManager = new TuneSelectorManager(fixedConfig);
 
     SchedulerThread schedulerThread = new SchedulerThread(scheduleManager, bellRinger);
     schedulerThread.start();
@@ -76,7 +78,8 @@ public class TowerBell {
     scheduleManager.setDatabaseUpdateListener(schedulerThread);
 
     WebServerThread webServerThread = new WebServerThread(fixedConfig, scheduleManager,
-        tuneManager, configurationManager, bellRinger, tuneRenderer, renderCache, silenceManager);
+        tuneManager, configurationManager, bellRinger, tuneRenderer, renderCache, silenceManager,
+        tuneSelectorManager);
     webServerThread.start();
 
     schedulerThread.join();  // wait forever

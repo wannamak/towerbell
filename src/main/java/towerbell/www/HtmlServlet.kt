@@ -28,6 +28,7 @@ import towerbell.schedule.Schedule
 import towerbell.schedule.ScheduleManager
 import towerbell.tune.Tune
 import towerbell.tune.TuneManager
+import towerbell.tune.TuneSelectorManager
 import towerbell.www.template.TemplateEngine
 import java.util.logging.Logger
 
@@ -36,12 +37,14 @@ class HtmlServlet(
   private val scheduleManager: ScheduleManager,
   private val tuneManager: TuneManager,
   configurationManager: ConfigurationManager,
-  silenceManager: SilenceManager
+  silenceManager: SilenceManager,
+  tuneSelectorManager: TuneSelectorManager
 ) : HttpServlet() {
   private val logger: Logger = Logger.getLogger(HtmlServlet::class.java.name)
   private val developmentMode: Boolean = fixedConfig.developmentMode
   private val pathUtil = PathUtil()
-  private val templateEngine = TemplateEngine(fixedConfig, scheduleManager, silenceManager, configurationManager)
+  private val templateEngine = TemplateEngine(fixedConfig, scheduleManager, silenceManager, configurationManager,
+    tuneSelectorManager)
 
   override fun init() {
     templateEngine.readTemplates()
@@ -75,6 +78,7 @@ class HtmlServlet(
       }
       path == "/ring" -> templateEngine.getRingHtml()
       path == "/config" -> templateEngine.getConfigHtml()
+      path == "/tune-selector" -> templateEngine.getTuneSelectorListHtml()
       else -> templateEngine.getHomeHtml()
     }
     res.writer.println(html)

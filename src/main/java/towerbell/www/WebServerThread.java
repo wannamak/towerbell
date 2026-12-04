@@ -39,6 +39,7 @@ import towerbell.schedule.ScheduleManager;
 import towerbell.tune.RenderCache;
 import towerbell.tune.TuneManager;
 import towerbell.tune.TuneRenderer;
+import towerbell.tune.TuneSelectorManager;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -55,7 +56,8 @@ public class WebServerThread extends Server {
       BellRinger bellRinger,
       TuneRenderer tuneRenderer,
       RenderCache renderCache,
-      SilenceManager silenceManager) throws IOException {
+      SilenceManager silenceManager,
+      TuneSelectorManager tuneSelectorManager) throws IOException {
     super(fixedConfig.getServerPort());
 
     Path staticFileDirectory = Path.of(fixedConfig.getStaticFileDirectory()).toRealPath();
@@ -69,7 +71,8 @@ public class WebServerThread extends Server {
     context.addServlet(staticHolder, "/static/*");
 
     ServletHolder htmlServlet = new ServletHolder(
-        new HtmlServlet(fixedConfig, scheduleManager, tuneManager, configurationManager, silenceManager));
+        new HtmlServlet(fixedConfig, scheduleManager, tuneManager, configurationManager, silenceManager,
+            tuneSelectorManager));
     context.addServlet(htmlServlet, "/");
 
     HashLoginService loginService = new HashLoginService(AUTH_REALM);

@@ -1,3 +1,22 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
 package towerbell.tune
 
 import towerbell.Proto
@@ -10,16 +29,31 @@ import java.util.logging.Logger
 
 class TuneManager(val fixedConfig: Proto.FixedConfig) {
   private val logger: Logger = Logger.getLogger(TuneManager::class.java.name)
-  val tuneFactory = TuneFactory()
 
-  @Volatile var tunesById = emptyMap<Int, Tune>()
-
-  init {
-    reload()
+  fun getAllTunes(): List<Tune> {
+    val url = "jdbc:sqlite:${fixedConfig.databasePath}"
+    try {
+      DriverManager.getConnection(url).use { conn ->
+        conn.createStatement().use { stmt ->
+          stmt.executeQuery(
+            "SELECT * FROM Tune ORDER BY TuneName").use { rs ->
+            return buildList {
+              while (rs.next()) {
+                add(Tune.createFromResultSet(rs))
+              }
+            }
+          }
+        }
+      }
+    } catch (e: SQLException) {
+      logger.log(Level.WARNING, "Tune reload failed", e)
+      return emptyList()
+    }
   }
 
-  fun getAllTunes(): List<Tune> = tunesById.values.toList()
-  fun getTune(tuneId: Int): Tune? = tunesById[tuneId]
+  fun getTune(tuneId: Int): Tune? {
+    return null
+  }
 
   fun addTune(tune: Tune) {
     val url = "jdbc:sqlite:${fixedConfig.databasePath}"
@@ -40,32 +74,10 @@ class TuneManager(val fixedConfig: Proto.FixedConfig) {
           stmt.setString(index++, tune.lilyPondRelativeNote)
           stmt.setString(index++, tune.tuneNotes)
           stmt.executeUpdate()
-          reload()
         }
       }
     } catch (e: SQLException) {
       logger.log(Level.WARNING, "Failed to save tune $tune", e)
-    }
-  }
-
-  private fun reload() {
-    val url = "jdbc:sqlite:${fixedConfig.databasePath}"
-    try {
-      DriverManager.getConnection(url).use { conn ->
-        conn.createStatement().use { stmt ->
-          stmt.executeQuery(
-            "SELECT * FROM Tune ORDER BY TuneName").use { rs ->
-            tunesById = buildMap {
-              while (rs.next()) {
-                val tune = tuneFactory.createFromResultSet(rs)
-                put(tune.tuneId, tune)
-              }
-            }
-          }
-        }
-      }
-    } catch (e: SQLException) {
-      logger.log(Level.WARNING, "Tune reload failed", e)
     }
   }
 }
