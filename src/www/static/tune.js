@@ -35,3 +35,15 @@ function onGenerateScore() {
     }
   });
 }
+
+function onAdd() {
+  onAddOrUpdate("/api/tune/add", "/tune");
+}
+
+function onUpdate() {
+  onAddOrUpdate("/api/tune/update", "/tune");
+}
+
+function onCancel() {
+  location.href = "/tune";
+}

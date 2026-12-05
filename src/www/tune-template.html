@@ -22,6 +22,7 @@
   <link rel="icon" href="/static/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="stylesheet" href="/static/common.css">
+  <script src="/static/add-update.js"></script>
   <script src="/static/tune.js"></script>
   <script src="/static/xhr.js"></script>
 </head>
@@ -33,7 +34,7 @@ $HEADER
   <div class="page">
     <h2>$ADD_OR_EDIT Tune</h2>
 
-    <div class="table" style="margin-bottom: 2em;">
+    <div class="table">
       <div class="row header">
         <div class="cell"><label for="tunename">Tune Name</label></div>
       </div>
@@ -43,7 +44,7 @@ $HEADER
       </div>
     </div>
 
-    <div class="table" style="margin-bottom: 2em;">
+    <div class="table">
       <div class="row header">
         <div class="cell"><label for="temponotevalue">Tempo Note Value</label></div>
         <div class="cell"><label for="beatsperminute">Beats Per Minute</label></div>
@@ -68,7 +69,7 @@ $HEADER
       </div>
     </div>
 
-    <div class="table" style="margin-bottom: 2em;">
+    <div class="table">
       <div class="row header">
         <div class="cell"><label for="keysignaturenote">Key Signature</label></div>
       </div>
@@ -102,7 +103,7 @@ $HEADER
       </div>
     </div>
 
-    <div class="table" style="margin-bottom: 2em;">
+    <div class="table">
       <div class="row header">
         <div class="cell"><label for="lilypondrelativenote">Notation Relative Note</label></div>
       </div>
@@ -112,7 +113,7 @@ $HEADER
       </div>
     </div>
 
-    <div class="table" style="margin-bottom: 2em;">
+    <div class="table">
       <div class="row header">
         <div class="cell"><label for="tunenotes">Tune Notes</label></div>
       </div>
@@ -125,7 +126,7 @@ $HEADER
       </div>
       <div class="row footer">
         <div class="cell center">
-          <input type="button" value="Generate Score" class="button" onclick="onGenerateScore();">
+          <input type="button" value="Refresh Score" class="button" onclick="onGenerateScore();">
         </div>
       </div>
       <div class="row footer">

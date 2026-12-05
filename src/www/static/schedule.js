@@ -73,57 +73,11 @@ function onSilenceChanged(silence) {
 }
 
 function onAdd() {
-  onAddOrUpdate('/api/schedule/add');
+  onAddOrUpdate("/api/schedule/add", "/");
 }
 
 function onUpdate() {
-  onAddOrUpdate('/api/schedule/update');
-}
-
-function onAddOrUpdate(url) {
-  const form = document.querySelector('form');
-  const data = Object.fromEntries(new FormData(form));
-  sendRequest('POST', url, data, function(err, response) {
-    if (err) {
-      restoreBorders();
-      document.getElementById("errorMessage").innerText = "";
-
-      if (Array.isArray(err.errorFields) && err.errorFields.length > 0) {
-        console.log("test [" + err.errorFields + "]");
-        highlightElements(err.errorFields);
-      }
-      document.getElementById("errorMessage").innerText = (
-          err.errorMessage || "An unexpected error occurred.");
-    } else {
-      location.href = "/";
-    }
-  });
-}
-
-savedBorders = {}
-
-function getElement(id) {
-  const el = document.getElementById(id);
-  if (el == null) {
-    console.log("A validation failure was returned with a nonexistent element named [" + id + "]");
-  }
-  if (el.type === 'checkbox') return el.closest('div');
-  return el;
-}
-
-function highlightElements(ids) {
-  ids.forEach(id => {
-    const el = getElement(id);
-    savedBorders[id] = el.style.border;
-    el.style.border = "3px solid red";
-  });
-}
-
-function restoreBorders() {
-  Object.entries(savedBorders).forEach(([id, border]) => {
-    const el = getElement(id);
-    el.style.border = border;
-  });
+  onAddOrUpdate("/api/schedule/update", "/");
 }
 
 function onCancel() {

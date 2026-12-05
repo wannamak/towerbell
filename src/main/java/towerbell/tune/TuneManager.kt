@@ -52,6 +52,21 @@ class TuneManager(val fixedConfig: Proto.FixedConfig) {
   }
 
   fun getTune(tuneId: Int): Tune? {
+    val url = "jdbc:sqlite:${fixedConfig.databasePath}"
+    try {
+      DriverManager.getConnection(url).use { conn ->
+        conn.prepareStatement("SELECT * FROM Tune WHERE TuneId = ?").use { stmt ->
+          stmt.setInt(1, tuneId)
+          stmt.executeQuery().use { rs ->
+            if (rs.next()) {
+             return Tune.createFromResultSet(rs)
+            }
+          }
+        }
+      }
+    } catch (e: SQLException) {
+      logger.log(Level.WARNING, "Tune reload failed", e)
+    }
     return null
   }
 
