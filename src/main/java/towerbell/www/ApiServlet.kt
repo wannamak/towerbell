@@ -41,6 +41,8 @@ import towerbell.tune.Tune
 import towerbell.tune.TuneManager
 import towerbell.tune.TuneRenderer
 import towerbell.www.WebServerThread.AUTH_ROLE
+import towerbell.www.validate.ConfigRequestValidator
+import towerbell.www.validate.ScheduleRequestValidator
 import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -59,7 +61,8 @@ class ApiServlet(
 ) : HttpServlet() {
   private val logger = Logger.getLogger(ApiServlet::class.java.name)
 
-  private val scheduleFactory = ScheduleFactory()
+  private val configRequestValidator = ConfigRequestValidator()
+  private val scheduleRequestValidator = ScheduleRequestValidator(configurationManager)
   private val pathUtil = PathUtil()
   private val tempRenderDirectory = File(System.getProperty("java.io.tmpdir"), "render")
 
@@ -128,7 +131,7 @@ class ApiServlet(
 
   private fun handleScheduleAddOrUpdate(
     req: HttpServletRequest, res: HttpServletResponse, isAdd: Boolean) {
-    when (val result = validateSchedule(readJson(req))) {
+    when (val result = scheduleRequestValidator.validateScheduleRequest(readJson(req))) {
       is ValidationResult.Failure ->
         sendBadRequest(res, result.errorMessage, result.errorFields)
       is ValidationResult.Success -> {
@@ -159,14 +162,8 @@ class ApiServlet(
     res.writer.write(tuneRenderer.render(tune, tempRenderDirectory))
   }
 
-  private data class BellConfig(
-    val webAuthenticationUsername: String,
-    val webAuthenticationPassword: String,
-    val ringDurationMillis: Int,
-    val defaultSilenceDurationMillis: Int)
-
   private fun handleConfigUpdate(req: HttpServletRequest, res: HttpServletResponse) {
-    when (val result = validateConfig(readJson(req))) {
+    when (val result = configRequestValidator.validateConfigRequest(readJson(req))) {
       is ValidationResult.Failure ->
         sendBadRequest(res, result.errorMessage, result.errorFields)
       is ValidationResult.Success -> {
@@ -232,174 +229,7 @@ class ApiServlet(
     res.writer.write(response.toString())
   }
 
-  private sealed interface ValidationResult<out T> {
-    class Success<out T>(val value: T) : ValidationResult<T>
-
-    class Failure(
-      val errorMessage: String,
-      val errorFields: List<String>) : ValidationResult<Nothing>
-  }
-
-  private fun failure(errorMessage: String, vararg errorFields: String) =
-    ValidationResult.Failure(errorMessage, errorFields.toList())
-
-  private fun validateSchedule(obj: JSONObject): ValidationResult<Schedule> {
-    try {
-      val daysOfWeek = DayOfWeek.entries
-        .filter { day ->
-          val key = day.toString().lowercase()
-          obj.has(key) && obj.getString(key) == "on"
-        }
-        .toSet()
-
-      if (daysOfWeek.isEmpty()) {
-        return failure("Please select at least one day of the week.",
-          "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
-      }
-
-      val startTime =
-        when (val result = buildLocalTime(obj, "starthour", "startminute", "startampm")) {
-          is ValidationResult.Failure -> return result
-          is ValidationResult.Success ->
-            result.value ?: return failure(
-              "Please specify a start time.", "starthour", "startminute", "startampm")
-        }
-
-      if (!obj.has("ringtype")) {
-        return failure("Please specify a ring type.", "ring-radio-div")
-      }
-      val ringType = RingType.valueOf(obj.getString("ringtype"))
-
-      val endTime =
-        when (val result = buildLocalTime(obj, "endhour", "endminute", "endampm")) {
-          is ValidationResult.Success -> result.value
-          is ValidationResult.Failure -> null
-        }
-      if (endTime != null && !endTime.isAfter(startTime)) {
-        return failure("End time must be after start time.", "endhour", "endminute", "endampm")
-      }
-
-      val periodMinutes = parseIntOrDefault(obj.getString("periodminutes"), 0)
-
-      val numRings =
-        if (ringType == RingType.NUM_RINGS) {
-          parseIntOrDefault(obj.getString("numrings"), 0)
-        } else {
-          null
-        }
-
-      var ringDurationMillis: Int? = null
-      var silenceDurationMillis: Int? = null
-      if (ringType == RingType.HOUR_NUMBER || ringType == RingType.NUM_RINGS) {
-        ringDurationMillis = configurationManager.ringDurationMillis
-
-        val silenceMillis = toMillis(obj.getString("silence"))
-        if (silenceMillis == 0) {
-          return failure("Please specify a silence duration.", "silence")
-        }
-        silenceDurationMillis = silenceMillis
-      }
-
-      var tuneSelectorId: Int? = null
-      if (ringType == RingType.TUNE) {
-        val id = parseIntOrDefault(obj.getString("tuneselectorid"), -1)
-        if (id == -1) {
-          return failure("Please specify a tune.", "tuneselectorid")
-        }
-        tuneSelectorId = id
-      }
-
-      val scheduleId =
-        if (obj.has("scheduleid")) parseIntOrDefault(obj.getString("scheduleid"), 0) else 0
-
-      val isEnabled = obj.has("isenabled") && obj.getString("isenabled") == "1"
-
-      return ValidationResult.Success(
-        scheduleFactory.createFromFields(
-          scheduleId,
-          daysOfWeek, startTime, endTime, periodMinutes,
-          isEnabled, ringType,
-          numRings, ringDurationMillis, silenceDurationMillis,
-          tuneSelectorId))
-    } catch (e: JSONException) {
-      logger.log(Level.WARNING, "Validation exception", e)
-      return failure(UNEXPECTED_ERROR)
-    }
-  }
-
-  /* Success(null) means no time was supplied at all. */
-  private fun buildLocalTime(
-    obj: JSONObject, hourKey: String, minuteKey: String, ampmKey: String
-  ): ValidationResult<LocalTime?> {
-    if (!obj.has(hourKey) && !obj.has(minuteKey) && !obj.has(ampmKey)) {
-      return ValidationResult.Success(null)
-    }
-    if (obj.getString(hourKey).isEmpty() &&
-      obj.getString(minuteKey).isEmpty() &&
-      obj.getString(ampmKey).isEmpty()) {
-      return ValidationResult.Success(null)
-    }
-    var hour = parseIntOrDefault(obj.getString(hourKey), -1)
-    if (hour == -1) {
-      return failure("Invalid hour value", hourKey)
-    }
-    val minute = parseIntOrDefault(obj.getString(minuteKey), -1)
-    if (minute == -1) {
-      return failure("Invalid minute value", minuteKey)
-    }
-    val ampm = obj.getString(ampmKey)
-    if (ampm != "am" && ampm != "pm") {
-      return failure("Invalid am/pm value", ampmKey)
-    }
-    if (ampm == "pm" && hour < 12) {
-      hour += 12
-    }
-    if (ampm == "am" && hour == 12) {
-      hour = 0
-    }
-    return ValidationResult.Success(LocalTime.of(hour, minute))
-  }
-
-  private fun validateConfig(obj: JSONObject): ValidationResult<BellConfig> {
-    try {
-      val username = obj.getString("webauthenticationusername")
-      if (username.isEmpty()) {
-        return failure("Please specify a username.", "webauthenticationusername")
-      }
-      val password = obj.getString("webauthenticationpassword")
-      if (password.isEmpty()) {
-        return failure("Please specify a password.", "webauthenticationpassword")
-      }
-
-      val ringDurationMillis = parseIntOrDefault(obj.getString("ringdurationmillis"), 0)
-      if (ringDurationMillis <= 0 || ringDurationMillis > 30000) {
-        return failure("Invalid ring duration", "ringdurationmillis")
-      }
-
-      val defaultSilenceDurationMillis =
-        parseIntOrDefault(obj.getString("defaultsilencedurationmillis"), 0)
-      if (defaultSilenceDurationMillis == 0) {
-        return failure(
-          "Please specify a default silence duration.", "defaultsilencedurationmillis")
-      }
-      return ValidationResult.Success(
-        BellConfig(username, password, ringDurationMillis, defaultSilenceDurationMillis))
-    } catch (e: JSONException) {
-      logger.log(Level.WARNING, e.message, e)
-      return failure(UNEXPECTED_ERROR)
-    }
-  }
-
-  private fun parseIntOrDefault(s: String, defaultValue: Int): Int =
-    s.toIntOrNull() ?: defaultValue
-
-  /** Returns 0 on error. */
-  private fun toMillis(s: String?): Int {
-    val seconds = s?.toFloatOrNull() ?: return 0
-    return if (seconds <= 0) 0 else (seconds * 1000).toInt()
-  }
-
-  private companion object {
+  companion object {
     const val UNEXPECTED_ERROR = "An unexpected error occurred."
   }
 }
