@@ -354,6 +354,9 @@ class ApiServlet(
     if (ampm == "pm" && hour < 12) {
       hour += 12
     }
+    if (ampm == "am" && hour == 12) {
+      hour = 0
+    }
     return ValidationResult.Success(LocalTime.of(hour, minute))
   }
 
