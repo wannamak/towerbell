@@ -25,6 +25,7 @@ import towerbell.configuration.SilenceManager
 import towerbell.schedule.Schedule
 import towerbell.schedule.ScheduleManager
 import towerbell.tune.Tune
+import towerbell.tune.TuneManager
 import towerbell.tune.TuneSelectorManager
 import java.io.File
 import java.util.logging.Logger
@@ -35,6 +36,7 @@ class TemplateEngine(
   scheduleManager: ScheduleManager,
   silenceManager: SilenceManager,
   configurationManager: ConfigurationManager,
+  tuneManager: TuneManager,
   tuneSelectorManager: TuneSelectorManager) {
   private val templateDirectory = File(fixedConfig.templateDirectory)
   private val placeholderRegex = Regex("""\$[A-Z_0-9]+""")
@@ -62,6 +64,9 @@ class TemplateEngine(
   private var tuneSelectorListTemplate = ""
   private val tuneSelectorListReplacements = TuneSelectorListReplacements(tuneSelectorManager)
 
+  private var tuneListTemplate = ""
+  private var tuneListReplacements = TuneListReplacements(tuneManager)
+
   private var commonReplacements = mapOf<String, String>()
 
   init {
@@ -77,6 +82,7 @@ class TemplateEngine(
   fun getAddTuneHtml() = expand(tuneTemplate, addTuneReplacements.replacements + commonReplacements)
   fun getEditTuneHtml(tune: Tune) = expand(tuneTemplate,
     editTuneReplacements.getReplacements(tune) + commonReplacements)
+  fun getTuneListHtml() = expand(tuneListTemplate, tuneListReplacements.replacements + commonReplacements)
   fun getTuneSelectorListHtml() = expand(tuneSelectorListTemplate,
     tuneSelectorListReplacements.replacements + commonReplacements)
 
@@ -86,6 +92,7 @@ class TemplateEngine(
     homeTemplate = readFile("home-template.html")
     scheduleTemplate = readFile("schedule-template.html")
     tuneTemplate = readFile("tune-template.html")
+    tuneListTemplate = readFile("tune-list-template.html")
     tuneSelectorListTemplate = readFile("tune-selector-list-template.html")
     val headerContents = expand(readFile("header.inc"),
       mapOf(

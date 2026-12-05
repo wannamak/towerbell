@@ -44,7 +44,7 @@ class HtmlServlet(
   private val developmentMode: Boolean = fixedConfig.developmentMode
   private val pathUtil = PathUtil()
   private val templateEngine = TemplateEngine(fixedConfig, scheduleManager, silenceManager, configurationManager,
-    tuneSelectorManager)
+    tuneManager, tuneSelectorManager)
 
   override fun init() {
     templateEngine.readTemplates()
@@ -78,6 +78,7 @@ class HtmlServlet(
       }
       path == "/ring" -> templateEngine.getRingHtml()
       path == "/config" -> templateEngine.getConfigHtml()
+      path == "/tune" -> templateEngine.getTuneListHtml()
       path == "/tune-selector" -> templateEngine.getTuneSelectorListHtml()
       else -> templateEngine.getHomeHtml()
     }
