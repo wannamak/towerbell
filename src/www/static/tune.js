@@ -29,7 +29,8 @@ function onGenerateScore() {
       tunenotes: document.getElementById('tunenotes').value,
     }, function(err, response) {
     if (err) {
-      console.error('Error:', err);
+      document.getElementById("errorMessage").innerText = (
+          err.errorMessage || "An unexpected error occurred.");
     } else {
       tunescoreElement.innerHTML = response;
     }

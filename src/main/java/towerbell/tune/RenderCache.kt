@@ -31,10 +31,10 @@ class RenderCache(val fixedConfig: Proto.FixedConfig, val tuneRenderer: TuneRend
     renderedScoreDirectory.mkdirs()
   }
 
-  fun render(tune: Tune): String {
+  fun render(tune: Tune): TuneRenderer.RenderResult {
     val existingSvg = renderedScoreDirectory.resolve("${tune.scoreHash}.svg")
     return if (existingSvg.exists()) {
-      existingSvg.readText()
+      TuneRenderer.RenderResult.Success(existingSvg.readText())
     } else {
       tuneRenderer.render(tune, renderedScoreDirectory)
     }

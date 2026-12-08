@@ -33,12 +33,20 @@ import kotlin.io.path.readText
 class TuneRenderer(val fixedConfig: Proto.FixedConfig) {
   private val logger: Logger = Logger.getLogger(TuneRenderer::class.java.name)
 
-  fun render(tune: Tune, directory: File): String {
+  sealed interface RenderResult {
+    data class Success(val svg: String) : RenderResult
+    data class Failure(val errorMessage: String) : RenderResult
+  }
+
+  fun render(tune: Tune, directory: File): RenderResult {
     val source = generateLilyPondSource(tune)
     logger.fine("Rendering tune $tune with source:\n$source")
     val outputSvgWithoutSuffix = directory.toPath().resolve(tune.scoreHash)
-    renderLilyPondSvg(source, outputSvgWithoutSuffix)
-    return outputSvgWithoutSuffix.resolveSibling("${tune.scoreHash}.svg").readText()
+    renderLilyPondSvg(source, outputSvgWithoutSuffix)?.let {
+      return RenderResult.Failure(it)
+    }
+    return RenderResult.Success(
+      outputSvgWithoutSuffix.resolveSibling("${tune.scoreHash}.svg").readText())
   }
 
   private fun generateLilyPondSource(tune: Tune): String {
@@ -72,7 +80,7 @@ class TuneRenderer(val fixedConfig: Proto.FixedConfig) {
     """.trimIndent()
   }
 
-  fun renderLilyPondSvg(lilypondSource: String, outputPathWithoutSuffix: Path) {
+  fun renderLilyPondSvg(lilypondSource: String, outputPathWithoutSuffix: Path): String? {
     val process = ProcessBuilder(
       fixedConfig.lilypond,
       "-dbackend=svg",
@@ -89,12 +97,14 @@ class TuneRenderer(val fixedConfig: Proto.FixedConfig) {
 
     Files.writeString(File("/tmp/source.ly").toPath(), lilypondSource)
 
-    if (!process.waitFor(30, TimeUnit.SECONDS)) {
+    return if (!process.waitFor(30, TimeUnit.SECONDS)) {
       process.destroyForcibly()
-      error("lilypond timed out")
-    }
-    if (process.exitValue() != 0) {
-      logger.warning("lilypond failed:\n$log")
+      "Render timed out"
+    } else if (process.exitValue() != 0) {
+      log.lineSequence()
+        .filter { "error:" in it && "failed files" !in it }
+        .map { it.substring(it.indexOf("error:")) }
+        .joinToString("\n")
     } else {
       val svg = outputPathWithoutSuffix.resolveSibling("${outputPathWithoutSuffix.fileName}.svg")
       val croppedSvg = outputPathWithoutSuffix.resolveSibling("${outputPathWithoutSuffix.fileName}.cropped.svg")
@@ -102,6 +112,7 @@ class TuneRenderer(val fixedConfig: Proto.FixedConfig) {
       if (croppedSvg.exists()) {
         croppedSvg.moveTo(svg, overwrite = true)
       }
+      null
     }
   }
 }

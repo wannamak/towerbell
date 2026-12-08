@@ -60,5 +60,14 @@ data class Tune(
         tuneId, tuneName, tempoNoteValue, beatsPerMinute, keySignatureNote,
         keySignatureAccidental, keySignatureMode, lilyPondRelativeNote, tuneNotes)
     }
+
+    fun createFromFields(tuneName: String, tempoNoteValue: Int, beatsPerMinute: Int,
+                         keySignatureNote: String, keySignatureAccidental: String,
+                         keySignatureMode: String, lilyPondRelativeNote: String,
+                         tuneNotes: String): Tune {
+      return Tune(0, tuneName, tempoNoteValue, beatsPerMinute,
+        keySignatureNote, keySignatureAccidental, keySignatureMode,
+        lilyPondRelativeNote, tuneNotes)
+    }
   }
 }

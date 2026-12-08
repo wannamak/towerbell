@@ -19,6 +19,7 @@
 
 package towerbell.tune
 
+import towerbell.ColumnUpdater
 import towerbell.Proto
 import towerbell.schedule.Schedule
 import java.sql.DriverManager
@@ -70,12 +71,12 @@ class TuneManager(val fixedConfig: Proto.FixedConfig) {
     return null
   }
 
-  fun addTune(tune: Tune) {
+  fun addNewTune(tune: Tune) {
     val url = "jdbc:sqlite:${fixedConfig.databasePath}"
-    val sql = "INSERT INTO Tune (TuneId, TuneName, TempoNoteValue, " +
+    val sql = "INSERT INTO Tune (TuneName, TempoNoteValue, " +
         "BeatsPerMinute, KeySignatureNote, KeySignatureAccidental, " +
         "KeySignatureMode, LilyPondRelativeNote, TuneNotes) VALUES " +
-        "(?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        "(?, ?, ?, ?, ?, ?, ?, ?)"
     try {
       DriverManager.getConnection(url).use { conn ->
         conn.prepareStatement(sql).use { stmt ->
@@ -93,6 +94,34 @@ class TuneManager(val fixedConfig: Proto.FixedConfig) {
       }
     } catch (e: SQLException) {
       logger.log(Level.WARNING, "Failed to save tune $tune", e)
+    }
+  }
+
+  fun updateTune(newTune: Tune): Boolean {
+    val url = String.format("jdbc:sqlite:%s", fixedConfig.getDatabasePath())
+    try {
+      DriverManager.getConnection(url).use { conn ->
+        val updater = ColumnUpdater(conn, "Tune", "TuneId", newTune.tuneId)
+        return true
+      }
+    } catch (e: SQLException) {
+      logger.log(Level.WARNING, "Error updating tune", e)
+      return false
+    }
+  }
+
+  fun deleteTune(tuneId: Int) {
+    val url = String.format("jdbc:sqlite:%s", fixedConfig.getDatabasePath())
+    val sql = "DELETE FROM Tune WHERE TuneId = ?"
+    try {
+      DriverManager.getConnection(url).use { conn ->
+        conn.prepareStatement(sql).use { stmt ->
+          stmt.setInt(1, tuneId)
+          stmt.executeUpdate()
+        }
+      }
+    } catch (e: SQLException) {
+      logger.log(Level.WARNING, "Error deleting tune", e)
     }
   }
 }

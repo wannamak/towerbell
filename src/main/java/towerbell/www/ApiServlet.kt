@@ -32,9 +32,6 @@ import towerbell.configuration.ConfigurationManager
 import towerbell.configuration.SilenceManager
 import towerbell.music.Pitch
 import towerbell.ringer.BellRinger
-import towerbell.schedule.RingType
-import towerbell.schedule.Schedule
-import towerbell.schedule.ScheduleFactory
 import towerbell.schedule.ScheduleManager
 import towerbell.tune.RenderCache
 import towerbell.tune.Tune
@@ -43,9 +40,8 @@ import towerbell.tune.TuneRenderer
 import towerbell.www.WebServerThread.AUTH_ROLE
 import towerbell.www.validate.ConfigRequestValidator
 import towerbell.www.validate.ScheduleRequestValidator
+import towerbell.www.validate.TuneRequestValidator
 import java.io.File
-import java.time.DayOfWeek
-import java.time.LocalTime
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -63,6 +59,7 @@ class ApiServlet(
 
   private val configRequestValidator = ConfigRequestValidator()
   private val scheduleRequestValidator = ScheduleRequestValidator(configurationManager)
+  private val tuneRequestValidator = TuneRequestValidator()
   private val pathUtil = PathUtil()
   private val tempRenderDirectory = File(System.getProperty("java.io.tmpdir"), "render")
 
@@ -78,6 +75,9 @@ class ApiServlet(
         "/schedule/add" -> handleScheduleAddOrUpdate(req, res, isAdd = true)
         "/schedule/update" -> handleScheduleAddOrUpdate(req, res, isAdd = false)
         "/tune/render" -> handleGenerateTune(req, res)
+        "/tune/delete" -> handleTuneDelete(req, res)
+        "/tune/add" -> handleTuneAddOrUpdate(req, res, isAdd = true)
+        "/tune/update" -> handleTuneAddOrUpdate(req, res, isAdd = false)
         "/ring" -> handleRing(req, res)
         "/config" -> handleConfigUpdate(req, res)
         "/silence" -> handleSilence(req, res)
@@ -101,8 +101,8 @@ class ApiServlet(
     if (req.pathInfo.startsWith("/tune/render/")) {
       val tune = pathUtil.parseIdFromPathSuffix(req.pathInfo)?.let { tuneManager.getTune(it) }
       if (tune != null) {
-        res.contentType = "image/svg+xml;charset=UTF-8"
-        res.writer.write(renderCache.render(tune))
+        val renderResult = renderCache.render(tune)
+        returnSvgOrError(renderResult, res)
         return
       }
     }
@@ -146,6 +146,29 @@ class ApiServlet(
     }
   }
 
+  private fun handleTuneDelete(req: HttpServletRequest, res: HttpServletResponse) {
+    val obj = readJson(req)
+    tuneManager.deleteTune(obj.getInt("tuneId"))
+    res.status = HttpServletResponse.SC_OK
+  }
+
+  private fun handleTuneAddOrUpdate(
+    req: HttpServletRequest, res: HttpServletResponse, isAdd: Boolean) {
+    when (val result = tuneRequestValidator.validateTuneRequest(readJson(req))) {
+      is ValidationResult.Failure ->
+        sendBadRequest(res, result.errorMessage, result.errorFields)
+      is ValidationResult.Success -> {
+        if (isAdd) {
+          tuneManager.addNewTune(result.value)
+        } else if (!tuneManager.updateTune(result.value)) {
+          sendBadRequest(res, UNEXPECTED_ERROR, emptyList())
+          return
+        }
+        res.status = HttpServletResponse.SC_OK
+      }
+    }
+  }
+
   private fun handleGenerateTune(req: HttpServletRequest, res: HttpServletResponse) {
     val obj = readJson(req)
     val tune = Tune(
@@ -158,8 +181,20 @@ class ApiServlet(
       obj.getString("keysignaturemode"),
       obj.getString("lilypondrelativenote"),
       obj.getString("tunenotes"))
-    res.contentType = "image/svg+xml;charset=UTF-8"
-    res.writer.write(tuneRenderer.render(tune, tempRenderDirectory))
+    val renderResult = tuneRenderer.render(tune, tempRenderDirectory)
+    returnSvgOrError(renderResult, res)
+  }
+
+  private fun returnSvgOrError(renderResult: TuneRenderer.RenderResult, res: HttpServletResponse) {
+    when (renderResult) {
+      is TuneRenderer.RenderResult.Success -> {
+        res.contentType = "image/svg+xml;charset=UTF-8"
+        res.writer.write(renderResult.svg)
+      }
+      is TuneRenderer.RenderResult.Failure -> {
+        sendBadRequest(res, renderResult.errorMessage, emptyList())
+      }
+    }
   }
 
   private fun handleConfigUpdate(req: HttpServletRequest, res: HttpServletResponse) {
